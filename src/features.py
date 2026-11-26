@@ -4,12 +4,12 @@ import pandas as pd
 INVALID_USER_TOKENS = {"", "nan", "none", "null", "unknown", "0", "<na>"}
 
 def _to_epoch_ns(s: pd.Series) -> np.ndarray:
-  return (
-      pd.to_datetime(s, utc=True)
-      .astype("datetime64[ns, UTC]")
-      .astype("int64")
-      .to_numpy()
-  )
+    return (
+        pd.to_datetime(s, utc=True)
+        .astype("datetime64[ns, UTC]")
+        .astype("int64")
+        .to_numpy()
+    )
 
 def _compute_group_point_in_time_stats(
     df: pd.DataFrame,
