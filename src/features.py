@@ -11,6 +11,23 @@ def _to_epoch_ns(s: pd.Series) -> np.ndarray:
         .to_numpy()
     )
 
+
+def _effective_end_ns(df: pd.DataFrame, start_col: str = "Start Date UTC", end_col: str = "End Date UTC") -> np.ndarray:
+    """
+    Thời điểm hoàn tất nhân quả hiệu dụng (ns): đảm bảo end_eff > start_ns
+    và không sớm hơn Start + total_duration_seconds để chặn rò rỉ tự khớp (j == i)
+    hoặc lỗi mốc End Date UTC ghi sớm hơn thực tế.
+    """
+    start_ns = _to_epoch_ns(df[start_col])
+    end_ns = _to_epoch_ns(df[end_col])
+    if "total_duration_seconds" in df.columns:
+        dur_ns = np.maximum(
+            1,
+            np.round(df["total_duration_seconds"].fillna(0).to_numpy(dtype=np.float64) * 1e9).astype(np.int64),
+        )
+        return np.maximum(end_ns, start_ns + dur_ns)
+    return np.maximum(end_ns, start_ns + 1)
+
 def _compute_group_point_in_time_stats(
     df: pd.DataFrame,
     group_col: str,
@@ -33,8 +50,11 @@ def _compute_group_point_in_time_stats(
 
     if valid_mask is None:
         sub = df
+        orig_indices = np.arange(n_rows, dtype=np.int64)
     else:
-        sub = df.loc[valid_mask]
+        mask_arr = np.asarray(valid_mask, dtype=bool)
+        sub = df.loc[mask_arr]
+        orig_indices = np.arange(n_rows, dtype=np.int64)[mask_arr]
 
     if len(sub) == 0:
         return hist_count, ema_out, last_y_out, gap_hours_out
@@ -44,9 +64,8 @@ def _compute_group_point_in_time_stats(
     one_minus_alpha = 1.0 - alpha
 
     start_ns_all = _to_epoch_ns(sub[start_col])
-    end_ns_all = _to_epoch_ns(sub[end_col])
+    end_ns_all = _effective_end_ns(sub, start_col=start_col, end_col=end_col)
     y_all = sub[target_col].to_numpy(dtype=np.float64)
-    orig_indices = sub.index.to_numpy()
 
     grouped_indices = sub.groupby(group_col, sort=False).indices
 
@@ -168,9 +187,12 @@ def _lookup_frozen_history(
     ema_out = np.full(n_rows, np.nan, dtype=np.float64)
     alpha = 2.0 / (span + 1.0)
 
-    pool = df[df["End Date UTC"] <= freeze_end_utc]
+    freeze_ns = np.int64(pd.Timestamp(freeze_end_utc).tz_localize("UTC").value if pd.Timestamp(freeze_end_utc).tzinfo is None else pd.Timestamp(freeze_end_utc).tz_convert("UTC").value)
+    end_eff_all = _effective_end_ns(df, "Start Date UTC", "End Date UTC")
+    pool_mask = end_eff_all <= freeze_ns
+    pool = df.loc[pool_mask]
     start_ns_all = _to_epoch_ns(df["Start Date UTC"])
-    end_ns_pool = _to_epoch_ns(pool["End Date UTC"])
+    end_ns_pool = end_eff_all[pool_mask]
     y_pool = pool["Energy (kWh)"].to_numpy(dtype=np.float64)
 
     all_groups = df.groupby(group_col, sort=False).indices
@@ -211,12 +233,17 @@ def _lookup_frozen_user_history(
     gap_hours_out = np.full(n_rows, np.nan, dtype=np.float64)
     alpha = 2.0 / (span + 1.0)
 
-    sub_all = df.loc[valid_user_mask]
-    pool = df.loc[valid_user_mask & (df["End Date UTC"] <= freeze_end_utc)]
+    freeze_ns = np.int64(pd.Timestamp(freeze_end_utc).tz_localize("UTC").value if pd.Timestamp(freeze_end_utc).tzinfo is None else pd.Timestamp(freeze_end_utc).tz_convert("UTC").value)
+    valid_arr = np.asarray(valid_user_mask, dtype=bool)
+    end_eff_all = _effective_end_ns(df, "Start Date UTC", "End Date UTC")
+    pool_mask = valid_arr & (end_eff_all <= freeze_ns)
+
+    sub_all = df.loc[valid_arr]
+    pool = df.loc[pool_mask]
 
     start_ns_sub = _to_epoch_ns(sub_all["Start Date UTC"])
-    orig_sub = sub_all.index.to_numpy()
-    end_ns_pool = _to_epoch_ns(pool["End Date UTC"])
+    orig_sub = np.arange(n_rows, dtype=np.int64)[valid_arr]
+    end_ns_pool = end_eff_all[pool_mask]
     y_pool = pool["Energy (kWh)"].to_numpy(dtype=np.float64)
 
     sub_groups = sub_all.groupby("User ID", sort=False).indices
@@ -266,7 +293,13 @@ def test_no_temporal_leakage(
     full_feat = compute_point_in_time_features(
         df, mu_train=mu_train, m_user=m_user, m_station=m_station
     )
-    df_trunc = df[df["Start Date UTC"] <= cutoff_utc].copy().reset_index(drop=True)
+    # Gây nhiễu toàn bộ nhãn của các phiên chưa hoàn tất tại cutoff_utc (kể cả đang sạc dở)
+    cutoff_ns = np.int64(pd.Timestamp(cutoff_utc).tz_localize("UTC").value if pd.Timestamp(cutoff_utc).tzinfo is None else pd.Timestamp(cutoff_utc).tz_convert("UTC").value)
+    end_eff_ns = _effective_end_ns(df, "Start Date UTC", "End Date UTC")
+
+    df_masked = df.copy().reset_index(drop=True)
+    df_masked.loc[end_eff_ns > cutoff_ns, "Energy (kWh)"] = 1e6
+    df_trunc = df_masked[df_masked["Start Date UTC"] <= cutoff_utc].copy().reset_index(drop=True)
     trunc_feat = compute_point_in_time_features(
         df_trunc, mu_train=mu_train, m_user=m_user, m_station=m_station
     )
