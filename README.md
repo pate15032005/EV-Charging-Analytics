@@ -44,6 +44,18 @@ Trong hai notebook đã đọc, nhóm không thấy phân tích riêng về thay
 | Q5 | Nguyễn Nhật Tân | Chính sách thu phí từ 08/2017 đi cùng thay đổi nào về thời gian không ghi nhận sạc, theo khu vực và khung giờ? | [`04_question5.ipynb`](notebooks/04_question5.ipynb) |
 | Q6 (ML) | Nguyễn Nhật Tân | Dùng thông tin có tại thời điểm bắt đầu phiên, mô hình dự báo điện năng của từng phiên và tổng điện năng theo trạm–ngày chính xác đến mức nào? | [`04_question6_ML.ipynb`](notebooks/04_question6_ML.ipynb) |
 
+
+### Checklist tiêu chí chiều sâu D1–D6
+
+| Câu | D1 - Kết hợp dữ liệu | D2 - Thời gian | D3 - Biến phát sinh | D4 - Kiểm soát yếu tố khác | D5 - Độ bất định | D6 - Kiểm tra độ vững |
+| --- | --- | --- | --- | --- | --- | --- |
+| Q1 | — | Theo tháng/năm, so sánh qua năm | Tính phiên trên mỗi mã MAC–cổng | Đối chiếu cùng nhóm mã cổng | — | Thử mẫu số, độ phủ tháng và nhóm cùng địa điểm |
+| Q2 | — | Khoảng phiên trên lưới 15 phút | Tỷ lệ cổng cùng có phiên | — | — | Thử mẫu số, ngưỡng và lưới thời gian |
+| Q3 | Ghép lịch ngày lễ California, kiểm tra kết quả ghép | Phân nhóm ngày và giờ địa phương | — | Phân tích theo trạm, loại cổng, giờ | Kiểm định và Bootstrap | — |
+| Q4 | — | — | Tạo thời gian và tỷ lệ không ghi nhận sạc | Phân tầng theo loại cổng × giờ bắt đầu | Kiểm định và Bootstrap theo cụm người dùng | Loại phiên ngắn, Winsorize, kiểm tra người dùng lặp lại |
+| Q5 | — | Chuỗi tháng và so sánh trước–sau | Tạo thời gian/tỷ lệ không ghi nhận sạc | Khu vực, khung giờ và nhóm trạm cố định | Kiểm định, kích thước hiệu ứng và khoảng tin cậy | Thay đổi cửa sổ thời gian, xử lý ngoại lai và giới hạn giai đoạn |
+| Q6 (ML) | — | — | — | — | — | — |
+
 ## Phát hiện chính
 
 - **Lượt sạc trên mỗi mã cổng giảm mạnh trong năm 2020:** Tỷ số trên toàn mạng giảm **63,99%** so với 2019. Khi giữ cùng **53 mã MAC–cổng** có bản ghi ở cả hai năm, tổng số phiên vẫn giảm từ **44.957 xuống 18.888** (**57,99%**). Mã có phiên ghi nhận không đồng nghĩa với cổng vật lý hoạt động liên tục. ([Q1](notebooks/04_question1.ipynb))
