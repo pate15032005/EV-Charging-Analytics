@@ -2,6 +2,8 @@
 
 Dự án cuối kỳ môn **CSC17104 – Programming for Data Science**. Nhóm phân tích dữ liệu các phiên sạc xe điện tại Palo Alto, California, giai đoạn 07/2011–12/2020.
 
+**Mã nguồn dự án:** [GitHub – EV-Charging-Analytics](https://github.com/pate15032005/EV-Charging-Analytics)
+
 ## Thành viên và phân công
 
 | Thành viên | MSSV | Câu hỏi phụ trách | Công việc khác |
