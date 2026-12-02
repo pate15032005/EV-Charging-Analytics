@@ -42,7 +42,7 @@ Trong hai notebook đã đọc, nhóm không thấy phân tích riêng về thay
 | Q3 | Phan Anh Tuấn | Điện năng mỗi phiên khác nhau thế nào giữa ngày làm việc, cuối tuần và ngày lễ? Sự khác biệt còn xuất hiện khi xét riêng trạm, loại cổng và giờ bắt đầu không? | [`04_question3.ipynb`](notebooks/04_question3.ipynb) |
 | Q4 | Phan Anh Tuấn | Thời gian và tỷ lệ không ghi nhận sạc khác nhau thế nào giữa các trạm? Thứ hạng các trạm có ổn định qua các cách xử lý ngoại lệ không? | [`04_question4.ipynb`](notebooks/04_question4.ipynb) |
 | Q5 | Nguyễn Nhật Tân | Chính sách thu phí từ 08/2017 đi cùng thay đổi nào về thời gian không ghi nhận sạc, theo khu vực và khung giờ? | [`04_question5.ipynb`](notebooks/04_question5.ipynb) |
-| Q6 (ML) | Nguyễn Nhật Tân | Dùng thông tin có tại thời điểm bắt đầu phiên, mô hình dự báo điện năng của từng phiên và tổng điện năng theo trạm–ngày chính xác đến mức nào? | [`4.1_regression.ipynb`](notebooks/4.1_regression.ipynb) |
+| Q6 (ML) | Nguyễn Nhật Tân | Dùng thông tin có tại thời điểm bắt đầu phiên, mô hình dự báo điện năng của từng phiên và tổng điện năng theo trạm–ngày chính xác đến mức nào? | [`04_question6_ML.ipynb`](notebooks/04_question6_ML.ipynb) |
 
 ## Phát hiện chính
 
@@ -51,6 +51,7 @@ Trong hai notebook đã đọc, nhóm không thấy phân tích riêng về thay
 - **Phiên bắt đầu vào ngày làm việc dùng nhiều điện hơn cuối tuần:** Trung vị là **7,098 so với 6,046 kWh/phiên**, chênh **1,052 kWh** (**17,4%** so với cuối tuần). Xu hướng này xuất hiện ở **26/33 trạm** đủ điều kiện phân tích và ở cả cổng Level 1 lẫn Level 2. ([Q3](notebooks/04_question3.ipynb))
 - **Phát hiện bất ngờ — thứ hạng trạm nhạy với người dùng lặp lại:** MPL #2 và MPL #3 đứng đầu về trung vị tỷ lệ thời gian không ghi nhận sạc, nhưng sau khi loại **hai người dùng có nhiều phiên nhất tại mỗi trạm**, tỷ lệ giảm lần lượt từ **3,29% xuống 0,76%** và từ **3,24% xuống 1,21%**. Hai người dùng này chiếm khoảng **26%** số phiên tại mỗi trạm, nên thứ hạng không đại diện cho mọi tài xế. ([Q4](notebooks/04_question4.ipynb))
 - **Thời gian không ghi nhận sạc giảm sau mốc thu phí 08/2017:** Trung bình toàn mạng giảm từ **39,40 xuống 18,98 phút/phiên** (**51,81%**) khi so sánh trước và sau mốc thu phí, với dữ liệu sau mốc được xét đến **02/2020**. Nhóm cố định **27 trạm** cũng giảm **20,07 phút/phiên**. Đây là mối liên hệ theo thời gian; phân tích không có nhóm đối chứng để kết luận thu phí là nguyên nhân. ([Q5](notebooks/04_question5.ipynb))
+- **Lịch sử phiên giúp dự báo năng lượng, nhưng hiệu quả thấp hơn với người dùng mới và phiên tiêu thụ lớn:** Mô hình hỗ trợ dự báo năng lượng ở cấp phiên và trạm–ngày, nhưng chưa thay thế dự báo công suất tức thời hay điều độ lưới điện. ([Q6](notebooks/04_question6_ML.ipynb))
 
 ## Chạy lại dự án
 
@@ -76,6 +77,6 @@ Các đường dẫn trong phần lớn notebook được tính từ thư mục 
    2. `02_preprocessing_data.ipynb` — tạo `data/processed/EVChargingStationUsage_processed.csv`.
    3. `03_exploring_data.ipynb` — khám phá dữ liệu đã xử lý.
    4. `04_question1.ipynb` đến `04_question5.ipynb` — trả lời Q1–Q5.
-   5. `4.1_regression.ipynb` — trả lời câu hỏi học máy Q6; notebook này dùng thêm `src/features.py`.
+   5. `04_question6_ML.ipynb` — trả lời câu hỏi học máy Q6; notebook này dùng thêm `src/features.py`.
 
 Hai tệp CSV trong `data/raw/` và `data/processed/` không được đưa lên Git vì dung lượng lớn. Bắt đầu từ notebook thu thập dữ liệu để tạo lại chúng.
